@@ -59,6 +59,20 @@
 .header-right {
   display: flex;
   gap: 12px;
+  align-items: center;
+}
+
+.selection-info {
+  background-color: #e3f2fd;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #2196f3;
+}
+
+.selected-count {
+  color: #1976d2;
+  font-weight: 500;
+  font-size: 14px;
 }
 
 .btn {

@@ -19,6 +19,9 @@
       </div>
     </div>
     <div class="header-right">
+      <div class="selection-info" *ngIf="getSelectedOrdersCount() > 0">
+        <span class="selected-count">{{ getSelectedOrdersCount() }} selected</span>
+      </div>
       <button class="btn btn-primary">
         <span class="icon">+</span>
         Add Order
@@ -40,7 +43,7 @@
       <thead>
         <tr>
           <th class="checkbox-column">
-            <input type="checkbox" class="select-all-checkbox" id="select-all" aria-label="Select all orders" title="Select all orders" placeholder="Select all">
+            <input type="checkbox" class="select-all-checkbox" id="select-all" aria-label="Select all orders" title="Select all orders" placeholder="Select all" [checked]="isAllSelected" (change)="toggleSelectAll()">
           </th>
           <th>Product items</th>
           <th>Items no.</th>
@@ -59,7 +62,7 @@
         </tr>
         <tr *ngFor="let order of filteredOrders">
           <td class="checkbox-column">
-            <input type="checkbox" class="row-checkbox" [id]="'order-' + order.id" [attr.aria-label]="'Select order for ' + order.productName" [attr.title]="'Select order for ' + order.productName" placeholder="Select order">
+            <input type="checkbox" class="row-checkbox" [id]="'order-' + order.id" [attr.aria-label]="'Select order for ' + order.productName" [attr.title]="'Select order for ' + order.productName" placeholder="Select order" [checked]="isOrderSelected(order.id)" (change)="toggleOrderSelection(order.id)">
           </td>
           <td class="product-name">{{ order.productName }}</td>
           <td>{{ order.itemsNo }}</td>

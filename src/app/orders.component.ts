@@ -13,6 +13,8 @@ export class OrdersComponent implements OnInit {
   orders: OrderDisplay[] = [];
   filteredOrders: OrderDisplay[] = [];
   activeFilter = 'all';
+  selectedOrders: Set<string> = new Set();
+  isAllSelected = false;
 
   constructor(private ordersService: OrdersService) {}
 
@@ -60,6 +62,10 @@ export class OrdersComponent implements OnInit {
       default:
         this.filteredOrders = this.orders;
     }
+    
+    // Reset selection when filter changes
+    this.selectedOrders.clear();
+    this.isAllSelected = false;
   }
 
   getFilterCount(filter: string): number {
@@ -101,5 +107,52 @@ export class OrdersComponent implements OnInit {
   handleAction(order: OrderDisplay) {
     console.log('Action clicked for order:', order);
     // Handle the action based on the order status
+  }
+
+  toggleSelectAll() {
+    if (this.isAllSelected) {
+      // Deselect all
+      this.selectedOrders.clear();
+      this.isAllSelected = false;
+    } else {
+      // Select all filtered orders
+      this.selectedOrders.clear();
+      this.filteredOrders.forEach(order => {
+        this.selectedOrders.add(order.id);
+      });
+      this.isAllSelected = true;
+    }
+  }
+
+  toggleOrderSelection(orderId: string) {
+    if (this.selectedOrders.has(orderId)) {
+      this.selectedOrders.delete(orderId);
+    } else {
+      this.selectedOrders.add(orderId);
+    }
+    
+    // Update select all checkbox state
+    this.updateSelectAllState();
+  }
+
+  isOrderSelected(orderId: string): boolean {
+    return this.selectedOrders.has(orderId);
+  }
+
+  updateSelectAllState() {
+    const totalFilteredOrders = this.filteredOrders.length;
+    const selectedCount = this.selectedOrders.size;
+    
+    if (selectedCount === 0) {
+      this.isAllSelected = false;
+    } else if (selectedCount === totalFilteredOrders) {
+      this.isAllSelected = true;
+    } else {
+      this.isAllSelected = false;
+    }
+  }
+
+  getSelectedOrdersCount(): number {
+    return this.selectedOrders.size;
   }
 }
