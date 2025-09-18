@@ -1,0 +1,88 @@
+<div class="orders-container">
+  <!-- Header Section -->
+  <div class="orders-header">
+    <div class="header-left">
+      <h1 class="orders-title">Orders</h1>
+      <div class="filter-tabs">
+        <button class="filter-tab" [class.active]="activeFilter === 'all'" (click)="setActiveFilter('all')">
+          All orders <span class="count">{{ getFilterCount('all') }}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeFilter === 'active'" (click)="setActiveFilter('active')">
+          Active orders <span class="count">{{ getFilterCount('active') }}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeFilter === 'pending'" (click)="setActiveFilter('pending')">
+          Pending orders <span class="count">{{ getFilterCount('pending') }}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeFilter === 'cancelled'" (click)="setActiveFilter('cancelled')">
+          Cancelled orders <span class="count">{{ getFilterCount('cancelled') }}</span>
+        </button>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary">
+        <span class="icon">+</span>
+        Add Order
+      </button>
+      <button class="btn btn-secondary">
+        <span class="icon">📤</span>
+        Export
+      </button>
+      <button class="btn btn-secondary">
+        <span class="icon">🔍</span>
+        Filter
+      </button>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="orders-table-container">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th class="checkbox-column">
+            <input type="checkbox" class="select-all-checkbox" id="select-all" aria-label="Select all orders" title="Select all orders" placeholder="Select all">
+          </th>
+          <th>Product items</th>
+          <th>Items no.</th>
+          <th>Incoming</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Quantity</th>
+          <th>Price</th>
+          <th>Paid</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="filteredOrders.length === 0">
+          <td colspan="10" class="no-data">No orders found.</td>
+        </tr>
+        <tr *ngFor="let order of filteredOrders">
+          <td class="checkbox-column">
+            <input type="checkbox" class="row-checkbox" [id]="'order-' + order.id" [attr.aria-label]="'Select order for ' + order.productName" [attr.title]="'Select order for ' + order.productName" placeholder="Select order">
+          </td>
+          <td class="product-name">{{ order.productName }}</td>
+          <td>{{ order.itemsNo }}</td>
+          <td>{{ order.incoming }}</td>
+          <td>{{ order.category }}</td>
+          <td>{{ order.date }}</td>
+          <td>{{ order.quantity }}</td>
+          <td class="price">${{ order.price | number:'1.2-2' }}</td>
+          <td class="paid-status">
+            <span *ngIf="order.paid" class="paid-icon">✓</span>
+            <span *ngIf="!order.paid" class="unpaid-icon">-</span>
+          </td>
+          <td>
+            <button 
+              class="action-btn" 
+              [ngClass]="getActionButtonClass(order.action)"
+              (click)="handleAction(order)">
+              {{ order.action }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
