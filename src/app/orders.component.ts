@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { OrdersService, OrderDisplay } from './orders.service';
+import { OrdersService, OrderDisplay, Product } from './orders.service';
+import { ProductDetailComponent, ProductDetail } from './product-detail.component';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ProductDetailComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.css'
 })
@@ -15,6 +16,9 @@ export class OrdersComponent implements OnInit {
   activeFilter = 'all';
   selectedOrders: Set<string> = new Set();
   isAllSelected = false;
+  showProductDetail = false;
+  selectedProductDetail: ProductDetail | null = null;
+  allProducts: Product[] = [];
 
   constructor(private ordersService: OrdersService) {}
 
@@ -26,10 +30,21 @@ export class OrdersComponent implements OnInit {
     this.ordersService.getOrders().subscribe({
       next: (orders) => {
         this.orders = orders;
+        // Set filtered orders to all orders initially
+        this.filteredOrders = this.orders;
         this.applyFilter();
       },
       error: (error) => {
         console.error('Error loading orders:', error);
+      }
+    });
+    
+    this.ordersService.getProducts().subscribe({
+      next: (products) => {
+        this.allProducts = products;
+      },
+      error: (error) => {
+        console.error('Error loading products:', error);
       }
     });
   }
@@ -40,9 +55,15 @@ export class OrdersComponent implements OnInit {
   }
 
   applyFilter() {
+    // Ensure we have orders to filter
+    if (!this.orders || this.orders.length === 0) {
+      this.filteredOrders = [];
+      return;
+    }
+
     switch (this.activeFilter) {
       case 'all':
-        this.filteredOrders = this.orders;
+        this.filteredOrders = [...this.orders];
         break;
       case 'active':
         this.filteredOrders = this.orders.filter(order => 
@@ -60,7 +81,7 @@ export class OrdersComponent implements OnInit {
         );
         break;
       default:
-        this.filteredOrders = this.orders;
+        this.filteredOrders = [...this.orders];
     }
     
     // Reset selection when filter changes
@@ -154,5 +175,44 @@ export class OrdersComponent implements OnInit {
 
   getSelectedOrdersCount(): number {
     return this.selectedOrders.size;
+  }
+
+  showProductDetails(order: OrderDisplay) {
+    // Find the original order data
+    const originalOrder = this.ordersService.getOriginalOrderData().find(o => o.id === order.id);
+    const product = this.allProducts.find(p => p.id === originalOrder?.products[0]?.productId);
+    
+    if (originalOrder && product) {
+      this.selectedProductDetail = {
+        id: product.id,
+        name: product.name,
+        price: product.Price,
+        category: product.Category,
+        description: product.Description,
+        imageUrl: product.ImageURL,
+        orderId: originalOrder.id,
+        orderDate: this.formatDate(originalOrder.orderDate),
+        orderStatus: originalOrder.orderStatus,
+        paymentStatus: originalOrder.paymentStatus,
+        shippingAddress: originalOrder.ShippingAddress,
+        quantity: originalOrder.products.reduce((sum, p) => sum + p.quantity, 0),
+        totalPrice: originalOrder.totalPrice
+      };
+      this.showProductDetail = true;
+    }
+  }
+
+  closeProductDetail() {
+    this.showProductDetail = false;
+    this.selectedProductDetail = null;
+  }
+
+  private formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+    return `${day} ${month} ${year}`;
   }
 }

@@ -214,6 +214,38 @@
   opacity: 0.8;
 }
 
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.detail-btn {
+  padding: 6px 12px;
+  border: 1px solid #2196f3;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 80px;
+  text-align: center;
+}
+
+.detail-btn:hover {
+  background-color: #1976d2;
+  color: white;
+}
+
+.detail-btn .icon {
+  font-size: 14px;
+}
+
 .pagination {
   display: flex;
   justify-content: center;

@@ -46,12 +46,14 @@ export interface OrderDisplay {
 })
 export class OrdersService {
   private dbUrl = 'assets/db.json';
+  private originalData: any = null;
 
   constructor(private http: HttpClient) {}
 
   getOrders(): Observable<OrderDisplay[]> {
     return this.http.get<any>(this.dbUrl).pipe(
       map(data => {
+        this.originalData = data; // Store original data
         const orders = data.OrdersList || [];
         const products = data.ProductsList || [];
         
@@ -80,6 +82,20 @@ export class OrdersService {
         return of([]);
       })
     );
+  }
+
+  getProducts(): Observable<Product[]> {
+    return this.http.get<any>(this.dbUrl).pipe(
+      map(data => data.ProductsList || []),
+      catchError(error => {
+        console.error('Error loading products:', error);
+        return of([]);
+      })
+    );
+  }
+
+  getOriginalOrderData(): Order[] {
+    return this.originalData?.OrdersList || [];
   }
 
   private formatDate(dateString: string): string {

@@ -57,8 +57,11 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngIf="filteredOrders.length === 0">
-          <td colspan="10" class="no-data">No orders found.</td>
+        <tr *ngIf="filteredOrders.length === 0 && orders.length > 0">
+          <td colspan="10" class="no-data">No orders found for the selected filter.</td>
+        </tr>
+        <tr *ngIf="orders.length === 0">
+          <td colspan="10" class="no-data">Loading orders...</td>
         </tr>
         <tr *ngFor="let order of filteredOrders">
           <td class="checkbox-column">
@@ -76,16 +79,32 @@
             <span *ngIf="!order.paid" class="unpaid-icon">-</span>
           </td>
           <td>
-            <button 
-              class="action-btn" 
-              [ngClass]="getActionButtonClass(order.action)"
-              (click)="handleAction(order)">
-              {{ order.action }}
-            </button>
+            <div class="action-buttons">
+              <button 
+                class="action-btn" 
+                [ngClass]="getActionButtonClass(order.action)"
+                (click)="handleAction(order)">
+                {{ order.action }}
+              </button>
+              <button 
+                class="detail-btn" 
+                (click)="showProductDetails(order)"
+                title="View Product Details">
+                <span class="icon">👁️</span>
+                Details
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+
+  <!-- Product Detail Modal -->
+  <app-product-detail 
+    *ngIf="showProductDetail" 
+    [product]="selectedProductDetail" 
+    (close)="closeProductDetail()">
+  </app-product-detail>
 
 </div>
